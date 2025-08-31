@@ -68,7 +68,6 @@ interface IVault {
      */
     error InvalidGLPAmount();
 
-
     /*//////////////////////////////////////////////////////////////
                                 FUNCTIONS
     //////////////////////////////////////////////////////////////*/
@@ -76,9 +75,25 @@ interface IVault {
 
     function withdrawLiquidity(address _token, uint256 _glpAmount) external;
 
-    function getTokenBalance(address _token) external view returns (uint256 balance);
+    function increasePosition(
+        address _token,
+        address _router,
+        uint256 _collateralAmount
+    ) external;
+
+    function decreasePosition(
+        address _token,
+        address _router,
+        uint256 _collateralAmount
+    ) external;
+
+    function getTokenBalance(
+        address _token
+    ) external view returns (uint256 balance);
 
     function getTotalValueLocked() external view returns (uint256 totalValue);
 
-    function getIsWhitelistedToken(address _token) external view returns (bool isWhitelisted);
+    function getIsWhitelistedToken(
+        address _token
+    ) external view returns (bool isWhitelisted);
 }
