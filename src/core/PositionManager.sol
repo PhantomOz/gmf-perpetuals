@@ -4,7 +4,6 @@ pragma solidity ^0.8.20;
 import "../interfaces/IPositionManager.sol";
 import "../interfaces/IVault.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
-
 import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/interfaces/AggregatorV3Interface.sol";
 
 /**
@@ -27,7 +26,7 @@ contract PositionManager is IPositionManager, ReentrancyGuard {
     address public usdc;
 
     /// @notice Mapping of position keys to Position structs
-    mapping(bytes32 => Position) public positions;
+    mapping(bytes32 => Position) positions;
 
     /// @notice Mapping of token addresses to their Chainlink price feed addresses
     mapping(address => address) public priceFeeds;
@@ -198,6 +197,23 @@ contract PositionManager is IPositionManager, ReentrancyGuard {
      */
     function updateFunding(bytes32 _positionKey) external {
         // TODO: Implement funding rate application logic in V2
+    }
+
+    /**
+     * @notice A view function to allow users and UIs to easily query an open position.
+     * @dev It reconstructs the position key on-chain and returns the corresponding struct.
+     * @param _account The user's account.
+     * @param _indexToken The asset of the position (e.g., WETH).
+     * @param _isLong The direction of the position.
+     * @return A Position struct containing all data for the open position.
+     */
+    function getPosition(
+        address _account,
+        address _indexToken,
+        bool _isLong
+    ) external view returns (Position memory) {
+        bytes32 key = _getPositionKey(_account, _indexToken, _isLong);
+        return positions[key];
     }
 
     /**
