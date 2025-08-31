@@ -2,12 +2,27 @@
 pragma solidity ^0.8.20;
 
 import "../interfaces/IPositionManager.sol";
+import "../interfaces/IVault.sol";
 
 contract PositionManager is IPositionManager {
-    // TODO: Define the Position struct
-    // TODO: Add mappings for positions
+    IVault public vault;
+    address public router;
+    address public weth;
+    address public usdc;
+    mapping(bytes32 => Position) public positions;
     // TODO: Add state variables for Vault, Oracle addresses etc.
     // TODO: Implement a constructor
+
+    struct Position {
+        uint256 size; // The size of the position in USD (collateral * leverage)
+        uint256 collateral; // The amount of collateral in USD backing the position
+        uint256 averagePrice; // The entry price of the position (with price feed decimals)
+        uint256 entryFundingRate; // Placeholder for future funding rate mechanics
+        uint256 reserveAmount; // The amount of the asset reserved in the Vault for this position
+        int256 pnl; // Realized PnL, can be negative
+        uint256 lastUpdatedAt; // Timestamp of the last update
+        bool isLong; // Direction of the position
+    }
 
     function createPosition(
         address _account,
