@@ -44,6 +44,13 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
      */
     address public immutable glpToken;
 
+    /**
+     * @notice Address of the position Manager
+     * @dev The Position manager address the set trades by pull or deposit fund from the vault
+     */
+
+    address public positionManager;
+
 
     // /**
     //  * @notice Chainlink price feed for USDC/USD
@@ -76,6 +83,8 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
     mapping(address => bool) public isWhitelistedToken;
 
 
+
+
    
     /*//////////////////////////////////////////////////////////////
                                CONSTRUCTOR
@@ -91,13 +100,15 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
     constructor(
         address _usdc, 
         address _weth, 
-        address _glpToken
+        address _glpToken,
+        address _positionManager
         // address _usdcPriceFeed,
         // address _ethPriceFeed
         ) Ownable(msg.sender) {
         require(_usdc != address(0), "Invalid USDC address");
         require(_weth != address(0), "Invalid WETH address");
         require(_glpToken != address(0), "Invalid GLP token address");
+        require (_positionManager != address(0), "Invalid Position Manager address");
         // require(_usdcPriceFeed != address(0), "Invalid USDC price feed address");
         // require(_ethPriceFeed != address(0), "Invalid ETH price feed address");
 
@@ -105,6 +116,7 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
         USDC = _usdc;
         WETH = _weth;
         glpToken = _glpToken;
+        positionManager = _positionManager;
         // usdcPriceFeed = AggregatorV3Interface(_usdcPriceFeed);
         // ethPriceFeed = AggregatorV3Interface(_ethPriceFeed);
 
@@ -112,6 +124,64 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
         isWhitelistedToken[_usdc] = true;
         isWhitelistedToken[_weth] = true;
     }
+
+
+     /*//////////////////////////////////////////////////////////////
+                        OWNER UPDATE
+    //////////////////////////////////////////////////////////////*/
+
+    function setPositionManager(address _positionManager) external onlyOwner {
+        positionManager = _positionManager;
+    }
+
+     /*//////////////////////////////////////////////////////////////
+                        POSITION MANAGER LOGIC
+    //////////////////////////////////////////////////////////////*/
+
+    /**
+     * @notice Allows the PositionManager to lock collateral in the Vault for a new position.
+     * @dev This function pulls funds from the Router, which holds them temporarily from the user.
+     * @param _token The collateral token address (e.g., USDC).
+     * @param _account The account to pull funds from (will be the Router address).
+     * @param _amount The amount of collateral to lock.
+     */
+    function increasePosition(address _token, address _account, uint256 _amount) external {
+        require(msg.sender == positionManager, "Vault: Forbidden");
+
+         // Validate inputs
+        if (!isWhitelistedToken[_token]) {
+            revert TokenNotWhitelisted(_token);
+        }
+        if (_amount == 0) {
+            revert InvalidAmount();
+        }
+        
+        // Logic:
+        IERC20(_token).transferFrom(_account, address(this), _amount);
+        tokenBalances[_token] += _amount;
+        
+    }
+
+    /**
+     * @notice Allows the PositionManager to release collateral (and PnL) from the Vault after a position is closed.
+     * @param _token The token to be returned to the user (e.g., USDC).
+     * @param _receiver The user's address to send the funds to.
+     * @param _amount The total amount to send (collateral +/- PnL).
+     */
+    function decreasePosition(address _token, address _receiver, uint256 _amount) external {
+        require(msg.sender == positionManager, "Vault: Forbidden");
+        
+        // Validation:
+        require(IERC20(_token).balanceOf(address(this)) >= _amount, "Vault: Insufficient funds");
+
+        // Logic:
+        IERC20(_token).transfer(_receiver, _amount);
+        // Optional: Update internal asset balance tracking if you have it.
+        tokenBalances[_token] -= _amount;
+    }
+
+
+
 
     /*//////////////////////////////////////////////////////////////
                         LIQUIDITY DEPOSIT LOGIC
