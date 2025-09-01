@@ -97,9 +97,7 @@ abstract contract Vault is ReentrancyGuard, Ownable, IVault {
         address _weth, 
         address _glpToken,
         address _positionManager
-        address _usdc,
-        address _weth,
-        address _glpToken
+       
     )
         // address _usdcPriceFeed,
         // address _ethPriceFeed
