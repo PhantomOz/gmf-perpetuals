@@ -4,6 +4,7 @@ pragma solidity ^0.8.20;
 import "../interfaces/IPositionManager.sol";
 import "../interfaces/IVault.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
 import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/interfaces/AggregatorV3Interface.sol";
 
 /**
@@ -12,7 +13,7 @@ import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/interfaces/Ag
  * @dev Handles position creation, closing, and PnL calculations with Chainlink price feeds
  * @author GMF Perpetuals Team
  */
-contract PositionManager is IPositionManager, ReentrancyGuard {
+contract PositionManager is IPositionManager, Ownable, ReentrancyGuard {
     /// @notice The Vault contract that manages collateral and reserves
     IVault public vault;
 
@@ -26,7 +27,7 @@ contract PositionManager is IPositionManager, ReentrancyGuard {
     address public usdc;
 
     /// @notice Mapping of position keys to Position structs
-    mapping(bytes32 => Position) positions;
+    mapping(bytes32 => Position) public positions;
 
     /// @notice Mapping of token addresses to their Chainlink price feed addresses
     mapping(address => address) public priceFeeds;
@@ -85,7 +86,7 @@ contract PositionManager is IPositionManager, ReentrancyGuard {
         address _usdc,
         address _wethPriceFeed,
         address _usdcPriceFeed
-    ) {
+    ) Ownable(msg.sender) {
         vault = IVault(_vault);
         router = _router;
         weth = _weth;
@@ -125,7 +126,7 @@ contract PositionManager is IPositionManager, ReentrancyGuard {
 
         uint256 price = _getPrice(_indexToken);
 
-        uint256 size = (_collateralAmount * _leverage) / 1e18;
+        uint256 size = (_collateralAmount * _leverage);
 
         vault.increasePosition(usdc, router, _collateralAmount);
 
@@ -197,6 +198,10 @@ contract PositionManager is IPositionManager, ReentrancyGuard {
      */
     function updateFunding(bytes32 _positionKey) external {
         // TODO: Implement funding rate application logic in V2
+    }
+
+    function setRouter(address _router) external onlyOwner {
+        router = _router;
     }
 
     /**
