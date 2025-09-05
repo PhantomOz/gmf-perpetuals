@@ -18,7 +18,7 @@ import {IVault} from "../interfaces/IVault.sol";
  * @dev This contract serves as the heart of the liquidity side of the protocol,
  *      handling asset deposits, withdrawals, and GLP token minting/burning
  */
-abstract contract Vault is ReentrancyGuard, Ownable, IVault {
+contract Vault is ReentrancyGuard, Ownable, IVault {
     using SafeERC20 for IERC20;
 
     /*//////////////////////////////////////////////////////////////
@@ -97,9 +97,7 @@ abstract contract Vault is ReentrancyGuard, Ownable, IVault {
         address _weth, 
         address _glpToken,
         address _positionManager
-        address _usdc,
-        address _weth,
-        address _glpToken
+        // Deleted duplicates of constructor entries.
     )
         // address _usdcPriceFeed,
         // address _ethPriceFeed
@@ -276,6 +274,12 @@ abstract contract Vault is ReentrancyGuard, Ownable, IVault {
         if (tokenBalances[_token] < tokenAmount) {
             revert InsufficientBalance(tokenAmount, tokenBalances[_token]);
         }
+
+        if (IGLPToken(glpToken).balanceOf(msg.sender) < tokenAmount) {
+            revert InsufficientBalance(tokenAmount, tokenBalances[_token]);
+        }
+
+
 
         // Burn GLP tokens from user
         IGLPToken(glpToken).burn(msg.sender, _glpAmount);
