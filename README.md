@@ -114,10 +114,10 @@ forge test -vvv
 
 | Contract                 | Description                                                                       | Status        |
 | ------------------------ | --------------------------------------------------------------------------------- | ------------- |
-| `Vault.sol`              | The central treasury. Holds all assets, manages liquidity, and mints/burns GLP.      | In Progress   |
-| `GLPToken.sol`           | The ERC20 token representing a Liquidity Provider's share of the Vault.             | In Progress   |
-| `Router.sol`             | The user-facing entry point for all trading operations.                           | Not Started   |
-| `PositionManager.sol`    | The core logic engine for creating, managing, and calculating PnL for positions.  | Not Started   |
+| `Vault.sol`              | The central treasury. Holds all assets, manages liquidity, and mints/burns GLP.      | Done   |
+| `GLPToken.sol`           | The ERC20 token representing a Liquidity Provider's share of the Vault.             | Done   |
+| `Router.sol`             | The user-facing entry point for all trading operations.                           | Done   |
+| `PositionManager.sol`    | The core logic engine for creating, managing, and calculating PnL for positions.  | Done   |
 | `FundingRateManager.sol` | **Placeholder/Mock contract.** In a full system, this would balance open interest.     | Mocked        |
 
 ## Core Security Assumptions
