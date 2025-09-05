@@ -68,6 +68,13 @@ interface IVault {
      */
     error InvalidGLPAmount();
 
+    error StalePriceFeed(address priceFeed, uint256 lastUpdated, uint256 currentTime);
+
+    /// @dev Thrown when the price feed returns invalid data (zero or negative)
+    /// @param priceFeed The address of the price feed that returned invalid data
+    /// @param price The invalid price value returned
+    error InvalidPriceFeed(address priceFeed, int256 price);
+
     /*//////////////////////////////////////////////////////////////
                                 FUNCTIONS
     //////////////////////////////////////////////////////////////*/

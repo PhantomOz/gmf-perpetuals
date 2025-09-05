@@ -6,7 +6,7 @@ import "forge-std/console.sol";
 import "../src/core/PositionManager.sol";
 import "../src/interfaces/IPositionManager.sol";
 import "../src/interfaces/IVault.sol";
-import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/interfaces/AggregatorV3Interface.sol";
+import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol";
 
 contract MockVault is IVault {
     mapping(address => uint256) public tokenBalances;
