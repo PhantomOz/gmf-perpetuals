@@ -20,7 +20,6 @@ import {IVault} from "../interfaces/IVault.sol";
 contract Vault is ReentrancyGuard, Ownable, IVault {
     using SafeERC20 for IERC20;
 
-
     /*//////////////////////////////////////////////////////////////
                             STATE VARIABLES
     //////////////////////////////////////////////////////////////*/
@@ -50,9 +49,6 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
 
     address public positionManager;
 
-
-    
-
     /**
      * @notice Mapping of token addresses to their balances in the vault
      * @dev Tracks the total amount of each token held by the vault
@@ -66,9 +62,6 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
     mapping(address => bool) public isWhitelistedToken;
 
 
-
-
-   
     /*//////////////////////////////////////////////////////////////
                                CONSTRUCTOR
     //////////////////////////////////////////////////////////////*/
@@ -85,13 +78,17 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
         address _weth, 
         address _glpToken,
         address _positionManager
-        
-        ) Ownable(msg.sender) {
+        // Deleted duplicates of constructor entries.
+
+    )
+        // address _usdcPriceFeed,
+        // address _ethPriceFeed
+        Ownable(msg.sender)
+    {
         require(_usdc != address(0), "Invalid USDC address");
         require(_weth != address(0), "Invalid WETH address");
         require(_glpToken != address(0), "Invalid GLP token address");
         require (_positionManager != address(0), "Invalid Position Manager address");
-
 
         USDC = _usdc;
         WETH = _weth;
@@ -180,10 +177,10 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
      * @custom:security Uses ReentrancyGuard to prevent reentrancy attacks
      * @custom:security Uses SafeERC20 for secure token transfers
      */
-    function depositLiquidity(address _token, uint256 _amount) 
-        external 
-        nonReentrant 
-    {
+    function depositLiquidity(
+        address _token,
+        uint256 _amount
+    ) external nonReentrant {
         // Validate inputs
         if (!isWhitelistedToken[_token]) {
             revert TokenNotWhitelisted(_token);
@@ -236,10 +233,10 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
      * @custom:security Uses ReentrancyGuard to prevent reentrancy attacks
      * @custom:security Uses SafeERC20 for secure token transfers
      */
-    function withdrawLiquidity(address _token, uint256 _glpAmount) 
-        external 
-        nonReentrant 
-    {
+    function withdrawLiquidity(
+        address _token,
+        uint256 _glpAmount
+    ) external nonReentrant {
         // Validate inputs
         if (!isWhitelistedToken[_token]) {
             revert TokenNotWhitelisted(_token);
@@ -257,6 +254,12 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
         if (tokenBalances[_token] < tokenAmount) {
             revert InsufficientBalance(tokenAmount, tokenBalances[_token]);
         }
+
+        if (IGLPToken(glpToken).balanceOf(msg.sender) < tokenAmount) {
+            revert InsufficientBalance(tokenAmount, tokenBalances[_token]);
+        }
+
+
 
         // Burn GLP tokens from user
         IGLPToken(glpToken).burn(msg.sender, _glpAmount);
@@ -291,11 +294,10 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
      *      - 1 WETH = $2000 USD
      *      In production, this should integrate with a price oracle
      */
-    function _getUSDValue(address _token, uint256 _amount) 
-        internal 
-        view 
-        returns (uint256 usdValue) 
-    {
+    function _getUSDValue(
+        address _token,
+        uint256 _amount
+    ) internal view returns (uint256 usdValue) {
         if (_token == USDC) {
             // Assuming USDC has 6 decimals and 1 USDC = $1
             // Convert from token decimals to USD (18 decimals)
@@ -317,11 +319,10 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
      *      - 1 WETH = $2000 USD
      *      In production, this should integrate with a price oracle
      */
-    function _getTokenAmount(address _token, uint256 _usdValue) 
-        internal 
-        view 
-        returns (uint256 tokenAmount) 
-    {
+    function _getTokenAmount(
+        address _token,
+        uint256 _usdValue
+    ) internal view returns (uint256 tokenAmount) {
         if (_token == USDC) {
             // Convert from USD (18 decimals) to USDC (6 decimals)
             tokenAmount = (_usdValue * 1e6) / 1e18;
@@ -332,8 +333,6 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
     }
 
 
-  
-
     /*//////////////////////////////////////////////////////////////
                             VIEW FUNCTIONS
     //////////////////////////////////////////////////////////////*/
@@ -343,7 +342,9 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
      * @param _token The address of the token to query
      * @return balance The current balance of the token in the vault
      */
-    function getTokenBalance(address _token) external view returns (uint256 balance) {
+    function getTokenBalance(
+        address _token
+    ) external view returns (uint256 balance) {
         return tokenBalances[_token];
     }
 
@@ -363,9 +364,11 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
      * @param _token The address of the token to check
      * @return isWhitelisted True if the token is whitelisted, false otherwise
      */
-    function getIsWhitelistedToken(address _token) external view returns (bool isWhitelisted) {
+    function getIsWhitelistedToken(
+        address _token
+    ) external view returns (bool isWhitelisted) {
         return isWhitelistedToken[_token];
     }
-
    
 }
+
