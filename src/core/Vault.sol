@@ -6,7 +6,6 @@ import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 
-// import "@chainlink/contracts/src/v0.8/interfaces/AggregatorV3Interface.sol";
 
 import {IGLPToken} from "../interfaces/IGLPToken.sol";
 import {IVault} from "../interfaces/IVault.sol";
@@ -52,23 +51,7 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
     address public positionManager;
 
 
-    // /**
-    //  * @notice Chainlink price feed for USDC/USD
-    //  * @dev Returns price with 8 decimals (standard Chainlink format)
-    //  */
-    // AggregatorV3Interface public immutable usdcPriceFeed;
-
-    // /**
-    //  * @notice Chainlink price feed for ETH/USD
-    //  * @dev Returns price with 8 decimals (standard Chainlink format)
-    //  */
-    // AggregatorV3Interface public immutable ethPriceFeed;
-
-    // /**
-    //  * @notice Maximum allowed age for price data in seconds
-    //  * @dev Prevents using stale price data (default: 3600 seconds = 1 hour)
-    //  */
-    // uint256 public constant PRICE_STALENESS_THRESHOLD = 3600;
+    
 
     /**
      * @notice Mapping of token addresses to their balances in the vault
@@ -102,15 +85,12 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
         address _weth, 
         address _glpToken,
         address _positionManager
-        // address _usdcPriceFeed,
-        // address _ethPriceFeed
+        
         ) Ownable(msg.sender) {
         require(_usdc != address(0), "Invalid USDC address");
         require(_weth != address(0), "Invalid WETH address");
         require(_glpToken != address(0), "Invalid GLP token address");
         require (_positionManager != address(0), "Invalid Position Manager address");
-        // require(_usdcPriceFeed != address(0), "Invalid USDC price feed address");
-        // require(_ethPriceFeed != address(0), "Invalid ETH price feed address");
 
 
         USDC = _usdc;
@@ -352,129 +332,7 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
     }
 
 
-    //  /*//////////////////////////////////////////////////////////////
-    //                 CHAINLINK PRICE FEED FUNCTIONS
-    // //////////////////////////////////////////////////////////////*/
-
-    // /**
-    //  * @notice Gets the latest price for a token from Chainlink price feeds
-    //  * @param _token The address of the token to get price for
-    //  * @return price The latest price in USD with 8 decimals (Chainlink standard)
-    //  * @dev This function:
-    //  *      1. Determines which price feed to use based on token
-    //  *      2. Fetches latest round data from Chainlink
-    //  *      3. Validates price data freshness (not stale)
-    //  *      4. Validates price is positive
-    //  *      5. Returns price in 8 decimal format
-    //  * @custom:security Implements comprehensive price feed validation
-    //  * @custom:security Checks for stale price data to prevent manipulation
-    //  */
-    // function _getTokenPrice(address _token) internal view returns (uint256 price) {
-    //     AggregatorV3Interface priceFeed;
-        
-    //     // Select appropriate price feed
-    //     if (_token == USDC) {
-    //         priceFeed = usdcPriceFeed;
-    //     } else if (_token == WETH) {
-    //         priceFeed = ethPriceFeed;
-    //     } else {
-    //         revert TokenNotWhitelisted(_token);
-    //     }
-
-    //     // Get latest price data from Chainlink
-    //     (
-    //         uint80 roundId,
-    //         int256 priceData,
-    //         uint256 startedAt,
-    //         uint256 updatedAt,
-    //         uint80 answeredInRound
-    //     ) = priceFeed.latestRoundData();
-
-    //     // Validate price data freshness
-    //     if (block.timestamp - updatedAt > PRICE_STALENESS_THRESHOLD) {
-    //         revert StalePriceFeed(address(priceFeed), updatedAt, block.timestamp);
-    //     }
-
-    //     // Validate price is positive
-    //     if (priceData <= 0) {
-    //         revert InvalidPriceFeed(address(priceFeed), priceData);
-    //     }
-
-    //     // Ensure round data is complete
-    //     require(updatedAt > 0 && answeredInRound >= roundId, "Invalid round data");
-
-    //     return uint256(priceData);
-    // }
-
-    // /*//////////////////////////////////////////////////////////////
-    //                       INTERNAL HELPER FUNCTIONS
-    // //////////////////////////////////////////////////////////////*/
-
-    // /**
-    //  * @notice Calculates the USD value of a token amount using Chainlink price feeds
-    //  * @param _token The address of the token
-    //  * @param _amount The amount of tokens
-    //  * @return usdValue The USD value of the token amount (18 decimals)
-    //  * @dev This function:
-    //  *      1. Gets real-time token price from Chainlink (8 decimals)
-    //  *      2. Handles different token decimal places properly
-    //  *      3. Converts to standardized 18 decimal USD value
-    //  *      4. Accounts for token-specific decimal scaling
-    //  * @custom:implementation USDC has 6 decimals, WETH has 18 decimals
-    //  * @custom:implementation Chainlink prices have 8 decimals
-    //  * @custom:implementation Final USD value uses 18 decimals for consistency
-    //  */
-    // function _getUSDValue(address _token, uint256 _amount) 
-    //     internal 
-    //     view 
-    //     returns (uint256 usdValue) 
-    // {
-    //     // Get current token price (8 decimals from Chainlink)
-    //     uint256 tokenPrice = _getTokenPrice(_token);
-        
-    //     if (_token == USDC) {
-    //         // USDC: 6 decimals, Price: 8 decimals, Target: 18 decimals
-    //         // Formula: (amount * price * 1e18) / (1e6 * 1e8)
-    //         usdValue = (_amount * tokenPrice * 1e18) / (1e6 * 1e8);
-    //     } else if (_token == WETH) {
-    //         // WETH: 18 decimals, Price: 8 decimals, Target: 18 decimals  
-    //         // Formula: (amount * price * 1e18) / (1e18 * 1e8)
-    //         usdValue = (_amount * tokenPrice) / 1e8;
-    //     }
-    // }
-
-    // /**
-    //  * @notice Calculates the token amount for a given USD value using Chainlink price feeds
-    //  * @param _token The address of the token
-    //  * @param _usdValue The USD value to convert (18 decimals)
-    //  * @return tokenAmount The amount of tokens equivalent to the USD value
-    //  * @dev This function:
-    //  *      1. Gets real-time token price from Chainlink (8 decimals)
-    //  *      2. Converts USD value to token amount using current price
-    //  *      3. Handles different token decimal places properly
-    //  *      4. Returns amount in token's native decimal format
-    //  * @custom:implementation USDC returned with 6 decimals, WETH with 18 decimals
-    //  * @custom:implementation Uses division to prevent overflow in calculations
-    //  */
-    // function _getTokenAmount(address _token, uint256 _usdValue) 
-    //     internal 
-    //     view 
-    //     returns (uint256 tokenAmount) 
-    // {
-    //     // Get current token price (8 decimals from Chainlink)
-    //     uint256 tokenPrice = _getTokenPrice(_token);
-        
-    //     if (_token == USDC) {
-    //         // USD: 18 decimals, Price: 8 decimals, Target: 6 decimals (USDC)
-    //         // Formula: (usdValue * 1e6 * 1e8) / (1e18 * price)
-    //         tokenAmount = (_usdValue * 1e6 * 1e8) / (1e18 * tokenPrice);
-    //     } else if (_token == WETH) {
-    //         // USD: 18 decimals, Price: 8 decimals, Target: 18 decimals (WETH)
-    //         // Formula: (usdValue * 1e8) / price
-    //         tokenAmount = (_usdValue * 1e8) / tokenPrice;
-    //     }
-    // }
-
+  
 
     /*//////////////////////////////////////////////////////////////
                             VIEW FUNCTIONS
@@ -509,23 +367,5 @@ contract Vault is ReentrancyGuard, Ownable, IVault {
         return isWhitelistedToken[_token];
     }
 
-    // /**
-    //  * @notice Returns the current price of a token from Chainlink price feeds
-    //  * @param _token The address of the token to get price for
-    //  * @return price The current price in USD with 8 decimals
-    //  * @dev Publicly accessible function to check current token prices
-    //  */
-    // function getTokenPrice(address _token) external view returns (uint256 price) {
-    //     return _getTokenPrice(_token);
-    // }
-
-    // /**
-    //  * @notice Returns the addresses of the Chainlink price feeds being used
-    //  * @return usdcFeed Address of the USDC/USD price feed
-    //  * @return ethFeed Address of the ETH/USD price feed
-    //  * @dev Useful for verification and monitoring purposes
-    //  */
-    // function getPriceFeeds() external view returns (address usdcFeed, address ethFeed) {
-    //     return (address(usdcPriceFeed), address(ethPriceFeed));
-    // }
+   
 }
