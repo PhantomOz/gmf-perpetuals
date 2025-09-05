@@ -68,6 +68,9 @@ interface IVault {
      */
     error InvalidGLPAmount();
 
+    error StalePriceFeed(address feed, uint256 lastUpdated, uint256 currentTimestamp);
+    error InvalidPriceFeed(address feed, int256 price);
+
 
     /*//////////////////////////////////////////////////////////////
                                 FUNCTIONS
